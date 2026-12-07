@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brunei Maghrib Times — Dec 2026 to Feb 2027</title>
+<style>
+  :root {
+    --bg: #0e1a1f;
+    --panel: #16262e;
+    --panel-2: #1b303a;
+    --line: #24404c;
+    --text: #e8f1f2;
+    --muted: #8fb0ba;
+    --gold: #e8b75b;
+    --teal: #37c2a6;
+    --danger: #e8756b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(55,194,166,.12), transparent 60%),
+      radial-gradient(900px 400px at 10% -10%, rgba(232,183,91,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 20px 48px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  header .ornament { color: var(--gold); letter-spacing: 8px; font-size: 18px; }
+  header h1 { font-size: 30px; font-weight: 650; margin: 6px 0 4px; }
+  header .sub { color: var(--muted); font-size: 14.5px; }
+  header .sub b { color: var(--teal); font-weight: 600; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .card {
+    background: linear-gradient(160deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .card h2 {
+    font-size: 12px; font-weight: 600; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+  }
+  .now .time {
+    font-size: 56px; font-weight: 700; color: var(--gold);
+    font-variant-numeric: tabular-nums; line-height: 1.1;
+  }
+  .now .meta { color: var(--muted); margin-top: 6px; font-size: 14.5px; }
+  .now .meta .hijri { color: var(--teal); }
+  .countdown {
+    display: flex; align-items: center; gap: 14px; margin-top: 16px;
+    padding-top: 14px; border-top: 1px dashed var(--line);
+  }
+  .cd-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; }
+  .cd-value { font-size: 26px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+  .cd-value.passed { color: var(--muted); font-size: 16px; font-weight: 500; }
+
+  .stats { display: flex; flex-direction: column; gap: 12px; }
+  .stat {
+    background: linear-gradient(160deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .stat .k { color: var(--muted); font-size: 13px; }
+  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .stat .v.earliest { color: var(--teal); }
+  .stat .v.latest { color: var(--gold); }
+  .stat .v.drift { color: var(--text); }
+
+  .ramadan {
+    display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+    margin-bottom: 22px;
+    border-color: rgba(232,183,91,.35);
+    background: linear-gradient(160deg, rgba(232,183,91,.08), var(--panel));
+  }
+  .ramadan .r-icon { font-size: 44px; line-height: 1; }
+  .ramadan .r-main { flex: 1; min-width: 260px; }
+  .ramadan .r-dates { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .ramadan .r-dates b { color: var(--gold); font-weight: 600; }
+  .ramadan .r-cd { text-align: right; }
+  .ramadan .cd-value { font-size: 34px; }
+
+  .months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .month-card {
+    background: linear-gradient(160deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px;
+  }
+  .month-card h3 { font-size: 18px; font-weight: 650; margin-bottom: 4px; }
+  .month-card .m-sub { color: var(--muted); font-size: 12.5px; margin-bottom: 14px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  }
+  .dow {
+    text-align: center; font-size: 9.5px; font-weight: 700;
+    color: var(--muted); letter-spacing: .5px; padding: 3px 0 5px;
+  }
+  .dow.fri { color: var(--teal); }
+  .day {
+    border: 1px solid var(--line); border-radius: 9px;
+    padding: 7px 3px 6px; min-height: 68px; text-align: center;
+    background: rgba(255,255,255,.015); overflow: hidden;
+  }
+  .day .d { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .day .t { font-size: 15px; font-weight: 700; color: var(--gold); margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+  .day .h { font-size: 9px; color: var(--teal); line-height: 1.25; }
+  .day.out { opacity: .32; }
+  .day.out .t { color: var(--muted); font-weight: 500; }
+  .day.fri { border-color: rgba(55,194,166,.55); background: rgba(55,194,166,.06); }
+  .day.today {
+    border: 2px solid var(--gold);
+    background: rgba(232,183,91,.09);
+    box-shadow: 0 0 18px rgba(232,183,91,.18);
+  }
+  .day.today .d::after {
+    content: " • today"; color: var(--gold); font-size: 9.5px; letter-spacing: .5px;
+  }
+  .blank { border: none; background: none; min-height: 0; }
+
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 18px; justify-content: center;
+    margin-top: 18px; color: var(--muted); font-size: 12px;
+  }
+  .legend .chip { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .chip.g { border: 2px solid var(--gold); background: rgba(232,183,91,.2); }
+  .chip.f { border: 1px solid rgba(55,194,166,.6); background: rgba(55,194,166,.15); }
+  .chip.o { background: rgba(255,255,255,.06); border: 1px solid var(--line); opacity: .5; }
+
+  footer { text-align: center; color: var(--muted); font-size: 11.5px; margin-top: 26px; line-height: 1.7; }
+  footer a { color: var(--teal); text-decoration: none; }
+
+  @media (max-width: 1150px) {
+    .months { grid-template-columns: 1fr; }
+    .month-card { padding: 20px; }
+    .grid { gap: 7px; }
+    .dow { font-size: 10.5px; letter-spacing: 1px; }
+    .day { padding: 8px 6px 7px; min-height: 74px; }
+    .day .t { font-size: 17.5px; }
+    .day .h { font-size: 10px; }
+  }
+  @media (max-width: 780px) {
+    .hero { grid-template-columns: 1fr; }
+    .now .time { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="ornament">☪ ✦ ☾ ✦ ☪</div>
+    <h1>Maghrib Times — Brunei Darussalam</h1>
+    <div class="sub">Bandar Seri Begawan · <b>7 Dec 2026 → 7 Feb 2027</b> · Brunei time (UTC+8)</div>
+  </header>
+
+  <section class="hero">
+    <div class="card now">
+      <h2>Today</h2>
+      <div class="time" id="today-time">—</div>
+      <div class="meta" id="today-meta"></div>
+      <div class="countdown">
+        <div>
+          <div class="cd-label" id="cd-label">Time until Maghrib</div>
+          <div class="cd-value" id="cd-value">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <span class="k">Earliest Maghrib (Dec 7–8)</span>
+        <span class="v earliest">18:07</span>
+      </div>
+      <div class="stat">
+        <span class="k">Latest Maghrib (3–7 Feb)</span>
+        <span class="v latest">18:32</span>
+      </div>
+      <div class="stat">
+        <span class="k">Total drift over the period</span>
+        <span class="v drift">+25 min<small>later each ~2 days</small></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card ramadan">
+    <div class="r-icon">🌙</div>
+    <div class="r-main">
+      <h2>Ramadan 1448 AH</h2>
+      <div class="r-dates">
+        Begins <b>Monday, 8 Feb 2027</b> (1 Ramadan 1448) · first fast starts at Fajr, <b>05:25</b> · 29 days ·
+        Eid al-Fitr <b>Tue 9 Mar 2027</b> (1 Shawwal)
+      </div>
+    </div>
+    <div class="r-cd">
+      <div class="cd-label">Time until Ramadan</div>
+      <div class="cd-value" id="ram-cd">—</div>
+    </div>
+  </section>
+
+  <section class="months" id="months"></section>
+
+  <div class="legend">
+    <span><span class="chip g"></span>Today</span>
+    <span><span class="chip f"></span>Friday (weekend in Brunei)</span>
+    <span><span class="chip o"></span>Outside range</span>
+  </div>
+
+  <footer>
+    Times via <a href="https://aladhan.com" target="_blank" rel="noopener">Aladhan API</a> (method 19 — Singapore/JAKIM, used across Borneo; Maghrib = sunset) for lat 4.9031°N, 114.9403°E.<br>
+    Hijri dates shown are tabular calendar values and may differ ±1 day from local moon-sighting announcements.
+  </footer>
+</div>
+
+<script>
+// Maghrib times (Brunei time) + Hijri day, fetched from Aladhan API.
+const DATA = {
+  "2026-12-07": { t: "18:07", h: "27 Jumadil Akhir" },
+  "2026-12-08": { t: "18:07", h: "28 Jumadil Akhir" },
+  "2026-12-09": { t: "18:08", h: "29 Jumadil Akhir" },
+  "2026-12-10": { t: "18:08", h: "1 Rajab" },
+  "2026-12-11": { t: "18:09", h: "2 Rajab" },
+  "2026-12-12": { t: "18:09", h: "3 Rajab" },
+  "2026-12-13": { t: "18:10", h: "4 Rajab" },
+  "2026-12-14": { t: "18:10", h: "5 Rajab" },
+  "2026-12-15": { t: "18:11", h: "6 Rajab" },
+  "2026-12-16": { t: "18:11", h: "7 Rajab" },
+  "2026-12-17": { t: "18:11", h: "8 Rajab" },
+  "2026-12-18": { t: "18:12", h: "9 Rajab" },
+  "2026-12-19": { t: "18:12", h: "10 Rajab" },
+  "2026-12-20": { t: "18:13", h: "11 Rajab" },
+  "2026-12-21": { t: "18:13", h: "12 Rajab" },
+  "2026-12-22": { t: "18:14", h: "13 Rajab" },
+  "2026-12-23": { t: "18:14", h: "14 Rajab" },
+  "2026-12-24": { t: "18:15", h: "15 Rajab" },
+  "2026-12-25": { t: "18:15", h: "16 Rajab" },
+  "2026-12-26": { t: "18:16", h: "17 Rajab" },
+  "2026-12-27": { t: "18:16", h: "18 Rajab" },
+  "2026-12-28": { t: "18:17", h: "19 Rajab" },
+  "2026-12-29": { t: "18:17", h: "20 Rajab" },
+  "2026-12-30": { t: "18:18", h: "21 Rajab" },
+  "2026-12-31": { t: "18:18", h: "22 Rajab" },
+  "2027-01-01": { t: "18:19", h: "23 Rajab" },
+  "2027-01-02": { t: "18:19", h: "24 Rajab" },
+  "2027-01-03": { t: "18:20", h: "25 Rajab" },
+  "2027-01-04": { t: "18:20", h: "26 Rajab" },
+  "2027-01-05": { t: "18:21", h: "27 Rajab" },
+  "2027-01-06": { t: "18:21", h: "28 Rajab" },
+  "2027-01-07": { t: "18:22", h: "29 Rajab" },
+  "2027-01-08": { t: "18:22", h: "30 Rajab" },
+  "2027-01-09": { t: "18:23", h: "1 Sya'ban" },
+  "2027-01-10": { t: "18:23", h: "2 Sya'ban" },
+  "2027-01-11": { t: "18:24", h: "3 Sya'ban" },
+  "2027-01-12": { t: "18:24", h: "4 Sya'ban" },
+  "2027-01-13": { t: "18:25", h: "5 Sya'ban" },
+  "2027-01-14": { t: "18:25", h: "6 Sya'ban" },
+  "2027-01-15": { t: "18:26", h: "7 Sya'ban" },
+  "2027-01-16": { t: "18:26", h: "8 Sya'ban" },
+  "2027-01-17": { t: "18:26", h: "9 Sya'ban" },
+  "2027-01-18": { t: "18:27", h: "10 Sya'ban" },
+  "2027-01-19": { t: "18:27", h: "11 Sya'ban" },
+  "2027-01-20": { t: "18:28", h: "12 Sya'ban" },
+  "2027-01-21": { t: "18:28", h: "13 Sya'ban" },
+  "2027-01-22": { t: "18:28", h: "14 Sya'ban" },
+  "2027-01-23": { t: "18:29", h: "15 Sya'ban" },
+  "2027-01-24": { t: "18:29", h: "16 Sya'ban" },
+  "2027-01-25": { t: "18:29", h: "17 Sya'ban" },
+  "2027-01-26": { t: "18:30", h: "18 Sya'ban" },
+  "2027-01-27": { t: "18:30", h: "19 Sya'ban" },
+  "2027-01-28": { t: "18:30", h: "20 Sya'ban" },
+  "2027-01-29": { t: "18:30", h: "21 Sya'ban" },
+  "2027-01-30": { t: "18:31", h: "22 Sya'ban" },
+  "2027-01-31": { t: "18:31", h: "23 Sya'ban" },
+  "2027-02-01": { t: "18:31", h: "24 Sya'ban" },
+  "2027-02-02": { t: "18:31", h: "25 Sya'ban" },
+  "2027-02-03": { t: "18:32", h: "26 Sya'ban" },
+  "2027-02-04": { t: "18:32", h: "27 Sya'ban" },
+  "2027-02-05": { t: "18:32", h: "28 Sya'ban" },
+  "2027-02-06": { t: "18:32", h: "29 Sya'ban" },
+  "2027-02-07": { t: "18:32", h: "30 Sya'ban" }
+};
+
+const START = "2026-12-07", END = "2027-02-07";
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function key(y, m, d) {
+  return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+
+function renderMonth(y, m, label) {
+  const box = document.createElement("div");
+  box.className = "month-card";
+  const first = new Date(y, m - 1, 1);
+  const daysInMonth = new Date(y, m, 0).getDate();
+
+  let html = "<h3>" + label + "</h3>";
+  html += "<div class='m-sub'>" + (m === 2 ? "Days 1–7 — ends on the eve of Ramadan" : "Full month coverage") + "</div>";
+  html += "<div class='grid'>";
+  DOW.forEach((d, i) => html += "<div class='dow" + (i === 4 ? " fri" : "") + "'>" + d + "</div>");
+  for (let i = 0; i < (first.getDay() + 6) % 7; i++) html += "<div class='blank'></div>";
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = key(y, m, d);
+    const rec = DATA[k];
+    const dow = new Date(y, m - 1, d).getDay();
+    const cls = ["day"];
+    if (!rec) cls.push("out");
+    if (dow === 5) cls.push("fri");
+    if (k === TODAY_KEY) cls.push("today");
+    html += "<div class='" + cls.join(" ") + "'>"
+      + "<div class='d'>" + d + "</div>"
+      + "<div class='t'>" + (rec ? rec.t : "—") + "</div>"
+      + "<div class='h'>" + (rec ? rec.h : "") + "</div>"
+      + "</div>";
+  }
+  html += "</div>";
+  box.innerHTML = html;
+  document.getElementById("months").appendChild(box);
+}
+
+// Current time in Brunei (UTC+8, no DST) — independent of the viewer's timezone.
+function bruneiNow() {
+  return new Date(Date.now() + 8 * 3600 * 1000);
+}
+
+let TODAY_KEY = "";
+
+// Ramadan 1448: begins Mon 8 Feb 2027 (1 Ramadan), Eid al-Fitr Tue 9 Mar 2027 (1 Shawwal).
+// Targets are Brunei-local midnights, compared against the UTC+8-shifted clock.
+const RAMADAN_START = Date.UTC(2027, 1, 8);
+const EID_FITR = Date.UTC(2027, 2, 9);
+
+function refresh() {
+  const now = bruneiNow();
+  const k = key(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+  const inRange = k >= START && k <= END;
+
+  const ramEl = document.getElementById("ram-cd");
+  const ramDiff = RAMADAN_START - now.getTime();
+  if (ramDiff > 0) {
+    const d = Math.floor(ramDiff / 86400000);
+    const h = Math.floor(ramDiff / 3600000) % 24;
+    const m = Math.floor(ramDiff / 60000) % 60;
+    const s = Math.floor(ramDiff / 1000) % 60;
+    ramEl.textContent = d + "d " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    ramEl.classList.remove("passed");
+  } else if (now.getTime() < EID_FITR) {
+    ramEl.textContent = "Ramadan is here 🌙";
+    ramEl.classList.add("passed");
+  } else {
+    ramEl.textContent = "Ramadan 1448 has ended";
+    ramEl.classList.add("passed");
+  }
+
+  // Only re-tag "today" once per load; cheap enough to just re-render each tick's first call.
+  const tEl = document.getElementById("today-time");
+  const mEl = document.getElementById("today-meta");
+  const cdL = document.getElementById("cd-label");
+  const cdV = document.getElementById("cd-value");
+
+  if (inRange) {
+    const rec = DATA[k];
+    tEl.textContent = rec.t;
+    const wd = DOW[now.getUTCDay()];
+    mEl.innerHTML = now.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
+      + " · <span class='hijri'>" + rec.h + " 1448 AH</span>";
+
+    const [hh, mm] = rec.t.split(":").map(Number);
+    const target = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hh, mm, 0);
+    const diff = target - (Date.now() + 8 * 3600 * 1000);
+    if (diff > 0) {
+      cdL.textContent = "Time until Maghrib today";
+      const h = Math.floor(diff / 3600000), m = Math.floor(diff / 60000) % 60, s = Math.floor(diff / 1000) % 60;
+      cdV.textContent = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      cdV.classList.remove("passed");
+    } else {
+      const nxt = DATA[key(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate() + 1)];
+      cdL.textContent = nxt ? "Time until Maghrib tomorrow" : "Maghrib for this period";
+      cdV.textContent = nxt ? "Today's Maghrib has passed · " + nxt.t + " tomorrow" : "Period has passed — see calendar above";
+      cdV.classList.add("passed");
+    }
+  } else if (k < START) {
+    tEl.textContent = DATA[START].t;
+    mEl.innerHTML = "Showing " + START + " onward · first day: 7 Dec 2026 (Mon) · <span class='hijri'>27 Jumadil Akhir 1448 AH</span>";
+    cdL.textContent = "Status";
+    cdV.textContent = "Period starts 7 Dec 2026";
+    cdV.classList.add("passed");
+  } else {
+    tEl.textContent = "18:32";
+    mEl.innerHTML = "Period ended 7 Feb 2027 · <span class='hijri'>30 Sya'ban 1448 AH — Ramadan eve</span>";
+    cdL.textContent = "Status";
+    cdV.textContent = "Period ended — see calendar above";
+    cdV.classList.add("passed");
+  }
+
+  if (k !== TODAY_KEY) {
+    TODAY_KEY = k;
+    document.getElementById("months").innerHTML = "";
+    renderMonth(2026, 12, "December 2026");
+    renderMonth(2027, 1, "January 2027");
+    renderMonth(2027, 2, "February 2027");
+  }
+}
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>
