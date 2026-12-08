@@ -112,7 +112,8 @@
     background: rgba(255,255,255,.015); overflow: hidden;
   }
   .day .d { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-  .day .t { font-size: 15px; font-weight: 700; color: var(--gold); margin: 3px 0 2px; font-variant-numeric: tabular-nums; }
+  .day .t { font-size: 14.5px; font-weight: 700; color: var(--gold); margin: 3px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .day .t .ap { font-size: 8.5px; font-weight: 600; margin-left: 2px; opacity: .85; }
   .day .h { font-size: 9px; color: var(--teal); line-height: 1.25; }
   .day.out { opacity: .32; }
   .day.out .t { color: var(--muted); font-weight: 500; }
@@ -177,11 +178,11 @@
     <div class="stats">
       <div class="stat">
         <span class="k">Earliest Maghrib (Dec 7–8)</span>
-        <span class="v earliest">18:07</span>
+        <span class="v earliest">6:07 PM</span>
       </div>
       <div class="stat">
         <span class="k">Latest Maghrib (3–7 Feb)</span>
-        <span class="v latest">18:32</span>
+        <span class="v latest">6:32 PM</span>
       </div>
       <div class="stat">
         <span class="k">Total drift over the period</span>
@@ -195,7 +196,7 @@
     <div class="r-main">
       <h2>Ramadan 1448 AH</h2>
       <div class="r-dates">
-        Begins <b>Monday, 8 Feb 2027</b> (1 Ramadan 1448) · first fast starts at Fajr, <b>05:25</b> · 29 days ·
+        Begins <b>Monday, 8 Feb 2027</b> (1 Ramadan 1448) · first fast starts at Fajr, <b>5:25 AM</b> · 29 days ·
         Eid al-Fitr <b>Tue 9 Mar 2027</b> (1 Shawwal)
       </div>
     </div>
@@ -290,6 +291,18 @@ const DATA = {
 const START = "2026-12-07", END = "2027-02-07";
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+// 24h stored in DATA; 12h for display. Countdown math always uses the 24h value.
+function fmt12(t) {
+  let [h, m] = t.split(":").map(Number);
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12; if (h === 0) h = 12;
+  return h + ":" + String(m).padStart(2, "0") + " " + ap;
+}
+function fmt12Cell(t) {
+  const [hm, ap] = fmt12(t).split(" ");
+  return hm + "<span class='ap'>" + ap + "</span>";
+}
+
 function key(y, m, d) {
   return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
 }
@@ -315,7 +328,7 @@ function renderMonth(y, m, label) {
     if (k === TODAY_KEY) cls.push("today");
     html += "<div class='" + cls.join(" ") + "'>"
       + "<div class='d'>" + d + "</div>"
-      + "<div class='t'>" + (rec ? rec.t : "—") + "</div>"
+      + "<div class='t'>" + (rec ? fmt12Cell(rec.t) : "—") + "</div>"
       + "<div class='h'>" + (rec ? rec.h : "") + "</div>"
       + "</div>";
   }
@@ -366,7 +379,7 @@ function refresh() {
 
   if (inRange) {
     const rec = DATA[k];
-    tEl.textContent = rec.t;
+    tEl.textContent = fmt12(rec.t);
     const wd = DOW[now.getUTCDay()];
     mEl.innerHTML = now.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" })
       + " · <span class='hijri'>" + rec.h + " 1448 AH</span>";
@@ -382,17 +395,17 @@ function refresh() {
     } else {
       const nxt = DATA[key(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate() + 1)];
       cdL.textContent = nxt ? "Time until Maghrib tomorrow" : "Maghrib for this period";
-      cdV.textContent = nxt ? "Today's Maghrib has passed · " + nxt.t + " tomorrow" : "Period has passed — see calendar above";
+      cdV.textContent = nxt ? "Today's Maghrib has passed · " + fmt12(nxt.t) + " tomorrow" : "Period has passed — see calendar above";
       cdV.classList.add("passed");
     }
   } else if (k < START) {
-    tEl.textContent = DATA[START].t;
+    tEl.textContent = fmt12(DATA[START].t);
     mEl.innerHTML = "Showing " + START + " onward · first day: 7 Dec 2026 (Mon) · <span class='hijri'>27 Jumadil Akhir 1448 AH</span>";
     cdL.textContent = "Status";
     cdV.textContent = "Period starts 7 Dec 2026";
     cdV.classList.add("passed");
   } else {
-    tEl.textContent = "18:32";
+    tEl.textContent = "6:32 PM";
     mEl.innerHTML = "Period ended 7 Feb 2027 · <span class='hijri'>30 Sya'ban 1448 AH — Ramadan eve</span>";
     cdL.textContent = "Status";
     cdV.textContent = "Period ended — see calendar above";
